@@ -1,0 +1,73 @@
+
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../models/weather_model.dart';
+
+class WeatherApiService {
+  static const String _baseUrl =
+      'https://api.openweathermap.org/data/2.5/weather';
+
+  // API key is supplied locally using --dart-define.
+  static const String _apiKey = String.fromEnvironment(
+    'OPENWEATHER_API_KEY',
+  );
+
+  Future<WeatherModel> getWeatherByCity(String city) async {
+    if (_apiKey.isEmpty) {
+      throw Exception(
+        'OpenWeatherMap API key is missing. Add it using --dart-define.',
+      );
+    }
+
+    if (city.trim().isEmpty) {
+      throw Exception('Please enter a city name.');
+    }
+
+    final uri = Uri.parse(_baseUrl).replace(
+      queryParameters: {
+        'q': city.trim(),
+        'appid': _apiKey,
+        'units': 'metric',
+      },
+    );
+
+    try {
+      final response = await http
+          .get(uri)
+          .timeout(const Duration(seconds: 15));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body)
+        as Map<String, dynamic>;
+
+        return WeatherModel.fromJson(data);
+      }
+
+      if (response.statusCode == 404) {
+        throw Exception('City not found. Try another city.');
+      }
+
+      if (response.statusCode == 401) {
+        throw Exception('Invalid API key. Check your API key.');
+      }
+
+      if (response.statusCode == 429) {
+        throw Exception('API request limit reached. Try again later.');
+      }
+
+      throw Exception(
+        'Weather service error: ${response.statusCode}',
+      );
+    } catch (e) {
+      if (e is Exception) {
+        rethrow;
+      }
+
+      throw Exception(
+        'Unable to connect. Check your internet connection.',
+      );
+    }
+  }
+}
