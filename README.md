@@ -197,7 +197,7 @@ If a value is unavailable, the application displays an unavailable message inste
 
 ### 3. Weather Details
 
-![Weatherly Weather Details](screenshots/weather%20details.png)
+![Weatherly Weather Details](screenshots/weather_details.png)
 
 ### 4. City Search
 
